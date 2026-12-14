@@ -1,0 +1,22 @@
+name: build-vpk
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: vitasdk/vitasdk:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: unpack
+        run: |
+          unzip -q PugCity_project.zip || (apt-get update -qq && apt-get install -y -qq unzip && unzip -q PugCity_project.zip) || (apk add unzip && unzip -q PugCity_project.zip)
+      - name: libs
+        run: |
+          git clone --depth 1 https://github.com/Rinnegatamante/vitaGL.git
+          make -C vitaGL install NO_DEBUG=1
+          git clone --depth 1 https://github.com/Rinnegatamante/math-neon.git
+          make -C math-neon install
+          git clone --depth 1 https://github.com/Rinnegatamante/vitaShaRK.git
+          make -C vitaShaRK install
+      - run: cd PugCity && cmake -B build . && cmake --build build -j
+      - uses: actions/upload-artifact@v4
+        with: { name: PugCity-vpk, path: PugCity/build/PugCity.vpk }
